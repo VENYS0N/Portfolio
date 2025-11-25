@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Галерея — Моё портфолио</title>
+    <link href="css/bootstrap.css" rel="stylesheet">
+    <link href="css/3-col-portfolio.css" rel="stylesheet">
+    <style>
+      /* Remove gaps between thumbnails (no gutters) */
+      .row.no-gutter { margin-left: 0; margin-right: 0; }
+      .row.no-gutter > [class*='col-'] { padding-left: 0; padding-right: 0; }
+      .gallery-item { margin: 0; padding: 0; }
+      /* Fixed-height thumbnails with cover to keep a tight grid */
+      .thumb { cursor: pointer; display: block; width: 100%; height: 220px; object-fit: cover; }
+      .modal-img { width:100%; }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+      <div class="container">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-ex1-collapse">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+          <a class="navbar-brand" href="index.html">Моё портфолио</a>
+        </div>
+        <div class="collapse navbar-collapse navbar-ex1-collapse">
+          <ul class="nav navbar-nav">
+            <li><a href="index.html">Главная</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container" style="padding-top:70px;">
+      <div class="row">
+        <div class="col-lg-12">
+          <h1 class="page-header">Галерея</h1>
+        </div>
+      </div>
+
+      <div class="row no-gutter" id="galleryGrid">
+        <!-- Thumbnails will be generated here by JS -->
+      </div>
+
+    </div>
+
+    <!-- Modal to show large image -->
+    <div class="modal fade" id="photoModal" tabindex="-1" role="dialog">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-body">
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <img id="modalImage" class="modal-img" src="" alt="">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/jquery-1.10.2.js"></script>
+    <script src="js/bootstrap.js"></script>
+    <script>
+      // Function to create a thumbnail element and attach modal open
+      function makeThumb(src, alt) {
+        var col = document.createElement('div');
+        col.className = 'col-sm-6 col-md-4 gallery-item';
+        var img = document.createElement('img');
+        img.className = 'img-responsive thumb';
+        img.src = src;
+        img.alt = alt || '';
+        img.setAttribute('data-full', src);
+        img.addEventListener('click', function(){
+          document.getElementById('modalImage').src = src;
+          $('#photoModal').modal('show');
+        });
+        col.appendChild(img);
+        return col;
+      }
+
+      // Load images sequentially (photo1..photoN) to preserve order.
+      function imageExists(path){
+        return new Promise(function(resolve){
+          var img = new Image();
+          img.onload = function(){ resolve(true); };
+          img.onerror = function(){ resolve(false); };
+          img.src = path;
+        });
+      }
+
+      (async function populateGallery(){
+        var container = document.getElementById('galleryGrid');
+        var exts = ['jpg','jpeg','png','svg'];
+        var max = 20;
+        for (var i=1; i<=max; i++){
+          var found = false;
+          for (var j=0; j<exts.length; j++){
+            var path = 'images/photo' + i + '.' + exts[j];
+            // eslint-disable-next-line no-await-in-loop
+            if (await imageExists(path)){
+              container.appendChild(makeThumb(path, 'Фото ' + i));
+              found = true;
+              break;
+            }
+          }
+          // if none found for this index, continue to next
+        }
+      })();
+    </script>
+  </body>
+</html>
